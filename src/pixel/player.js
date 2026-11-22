@@ -17,7 +17,7 @@ export function initPlayer(desk) {
   const title = document.getElementById('player-t');
   const ext = document.getElementById('player-ext');
   const back = panel.querySelector('[data-player-back]');
-  let frame = null, launcher = null, grown = false;
+  let frame = null, launcher = null, grown = false, allowExtra = '';
 
   // (Re)creates the frame from the address of the "Open in new tab" link. A page of another site cannot be told to reload from here
   // (cross-origin), so Reload builds a fresh frame: the demo starts again from its first page with nothing left in memory.
@@ -28,7 +28,7 @@ export function initPlayer(desk) {
     frame.className = 'player-iframe';
     frame.title = title.textContent;
     frame.setAttribute('sandbox', SANDBOX);
-    frame.setAttribute('allow', 'fullscreen');
+    frame.setAttribute('allow', allowExtra ? 'fullscreen; ' + allowExtra : 'fullscreen');   // e.g. "microphone": only for a link that says so (data-allow), and the site-wide Permissions-Policy in firebase.json must name that origin too
     frame.addEventListener('load', () => box.classList.add('is-loaded'), { once: true });
     frame.src = ext.href;
     box.append(frame);
@@ -42,6 +42,7 @@ export function initPlayer(desk) {
     launcher = link;
     title.textContent = name;
     ext.href = link.href;
+    allowExtra = link.getAttribute('data-allow') || '';
     mount();
     win.classList.add('is-playing');
     panel.hidden = false;
